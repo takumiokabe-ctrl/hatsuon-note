@@ -65,6 +65,7 @@ body.nopy .py{display:none}
 @media (prefers-reduced-motion:reduce){.rec.on{animation:none}}
 .lvl{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .lvl i{display:block;height:100%;width:0;background:#c8402a;transition:width .05s}
+.steps a{color:var(--accent);overflow-wrap:anywhere}
 .pick.alt{background:var(--bg);color:var(--fg);border:1px solid var(--line);font-weight:500}
 .stgt{font-family:var(--zh);font-size:20px;line-height:1.5}
 .steps{font-size:13px;color:var(--muted);margin:0;padding-left:1.2em}
@@ -129,7 +130,7 @@ body.nopy .py{display:none}
     <div id="livebox" class="grp"><button id="srec" class="rec">● その場で録音して採点</button><span class="lbl" id="sstat"></span></div>
     <div class="lvl" id="lvlw" hidden><i id="lvl"></i></div>
     <p class="steps" id="livehint">ボタンを押してから読み始めてください。読み終えて少し黙ると自動で止まり、すぐ採点します。</p>
-    <p class="steps" id="filehint" hidden>この開き方ではマイクが使えません。ボイスメモなどで録音したファイルを選ぶと採点できます。</p>
+    <p class="steps" id="filehint" hidden>Claudeの画面ではマイクが使えません。その場で録音して採点するには、スマホやPCのブラウザで <a href="https://takumiokabe-ctrl.github.io/hatsuon-note/" target="_blank" rel="noopener">https://takumiokabe-ctrl.github.io/hatsuon-note/</a> を開いてください(合言葉が必要)。ここでは、録音したファイルを選んで採点できます。</p>
     <div class="grp"><label class="pick alt" for="sfile">録音ファイルを選ぶ<input type="file" id="sfile" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.caf,.webm,.ogg"></label><button id="smine" hidden>自分の録音を聞く</button></div>
     <p class="err" id="serr" hidden></p>
     <div id="sres" hidden>
@@ -354,7 +355,7 @@ function showResult(r){
 }
 function showErr(m){$("serr").textContent=m;$("serr").hidden=false}
 /* その場で録音 */
-let rec=null,micOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext!==false;
+let rec=null,inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})(),micOK=!inFrame&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext!==false;
 function setMode(ok){micOK=ok;$("livebox").hidden=!ok;$("livehint").hidden=!ok;$("filehint").hidden=ok}
 setMode(micOK);
 function wavBlob(x){const n=x.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
@@ -369,7 +370,7 @@ async function startRec(){
   $("serr").hidden=true;
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
-  catch(e){setMode(false);showErr("マイクを使えませんでした。ブラウザのマイク許可を確認するか、録音ファイルを選んで採点してください。");return}
+  catch(e){setMode(false);showErr("マイクを使えませんでした。ブラウザの設定でこのサイトのマイクを「許可」にして、ページを開き直してください。iPhoneは「設定 > Safari > マイク」も確認してください。");return}
   const a=ac();if(a.state==="suspended")await a.resume();
   const src=a.createMediaStreamSource(stream),proc=a.createScriptProcessor(4096,1,1),mute=a.createGain();mute.gain.value=0;
   const chunks=[];let spoke=false,quiet=0,t0=performance.now(),peak=0;
