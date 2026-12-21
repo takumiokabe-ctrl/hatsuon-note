@@ -68,6 +68,7 @@ body.nopy .py{display:none}
 .steps a{color:var(--accent);overflow-wrap:anywhere}
 .pick.alt{background:var(--bg);color:var(--fg);border:1px solid var(--line);font-weight:500}
 .stgt{font-family:var(--zh);font-size:20px;line-height:1.5}
+.spy{color:var(--muted);font-size:15px;line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
 .steps{font-size:13px;color:var(--muted);margin:0;padding-left:1.2em}
 .pick{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:var(--accent-fg);border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
 .pick input{position:absolute;width:1px;height:1px;opacity:0}
@@ -126,7 +127,7 @@ body.nopy .py{display:none}
   <section id="score" hidden aria-live="polite">
     <div class="qhead"><span class="lbl" id="swhere"></span>
       <div class="grp"><button id="splay">お手本を聞く</button><button id="sclose">閉じる</button></div></div>
-    <div class="stgt" id="stgt"></div>
+    <div><div class="stgt" id="stgt"></div><div class="spy" id="spy"></div></div>
     <div id="livebox" class="grp"><button id="srec" class="rec">● その場で録音して採点</button><span class="lbl" id="sstat"></span></div>
     <div class="lvl" id="lvlw" hidden><i id="lvl"></i></div>
     <p class="steps" id="livehint">ボタンを押してから読み始めてください。読み終えて少し黙ると自動で止まり、すぐ採点します。</p>
@@ -234,7 +235,7 @@ let scLine=null,myURL=null;
 function lineText(l){return l.sec==="発音クリニック"?l.clips.map(c=>c.zh).join(" "):l.clips.map(c=>c.zh).join("")}
 function openScore(l){
   scLine=l;$("score").hidden=false;$("swhere").textContent=l.sec+" "+l.n+"行目を採点";
-  if(rec)stopRec();$("stgt").textContent=lineText(l);$("sstat").textContent="";$("sres").hidden=true;$("serr").hidden=true;$("smine").hidden=true;$("sfile").value="";
+  if(rec)stopRec();$("stgt").textContent=lineText(l);$("spy").textContent=l.clips.map(c=>c.py).filter(Boolean).join(" ");$("spy").hidden=!$("spy").textContent;$("sstat").textContent="";$("sres").hidden=true;$("serr").hidden=true;$("smine").hidden=true;$("sfile").value="";
   $("score").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("sclose").onclick=()=>{if(rec)stopRec();$("score").hidden=true};
