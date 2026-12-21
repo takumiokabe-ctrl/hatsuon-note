@@ -1,0 +1,440 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>発音テスト 音声ノート</title>
+<meta name="claude:search" content="中国語の発音テスト範囲の文章を並べた練習ページ。音節や文をタップすると模範音声が流れ、行ごとの連続再生、ゆっくり再生、くり返し、ランダム出題ができる。中国語の音読・発音練習帳。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky control bar on top, one column of tappable sentence rows grouped by section, quiz card slides in under the bar. */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --fg:#1c2530; --muted:#5d6b7a; --line:#dfe5ea;
+  --accent:#0f7a6b; --accent-fg:#ffffff; --accent-soft:#dcf1ed; --warn:#9a5b00; --warn-soft:#fbeed4;
+  --zh:"Noto Sans SC","Noto Sans JP","PingFang SC","Microsoft YaHei",sans-serif;
+  --ui:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12181e; --surface:#1a222a; --fg:#e8edf1; --muted:#98a6b3; --line:#2b3641;
+  --accent:#4fc7b3; --accent-fg:#06211c; --accent-soft:#17352f; --warn:#f0b866; --warn-soft:#3a2d14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12181e; --surface:#1a222a; --fg:#e8edf1; --muted:#98a6b3; --line:#2b3641;
+  --accent:#4fc7b3; --accent-fg:#06211c; --accent-soft:#17352f; --warn:#f0b866; --warn-soft:#3a2d14; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:22px;margin:0;line-height:1.3;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:13px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lbl{font-size:12px;color:var(--muted);letter-spacing:.04em}
+button{font:inherit;cursor:pointer;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px}
+button:hover{border-color:var(--accent)}
+button:focus-visible,.row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:700}
+#quiz{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+#quiz[hidden]{display:none}
+.qtext{font-family:var(--zh);font-size:24px;line-height:1.5;min-height:1.5em}
+.qpy{color:var(--muted);font-size:14px;min-height:1.4em}
+.qtext.hide,.qpy.hide{filter:blur(9px);user-select:none}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h2{font-size:15px;margin:0 0 8px;display:flex;align-items:baseline;gap:8px}
+h2 small{color:var(--muted);font-weight:400;font-size:12px}
+.list{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-width:0}
+.row:hover{border-color:var(--accent)}
+.row.on{background:var(--accent-soft);border-color:var(--accent)}
+.pl{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-size:13px}
+.txt{min-width:0;flex:1}
+.zh{font-family:var(--zh);font-size:19px;line-height:1.5;overflow-wrap:anywhere}
+.py{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+body.nopy .py{display:none}
+.tag{flex:none;font-size:11px;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:2px 7px}
+.n{flex:none;color:var(--muted);font-size:12px;width:20px;text-align:right;font-variant-numeric:tabular-nums}
+.seg{border-radius:4px;cursor:pointer;padding:0 1px}
+.seg:hover{background:var(--accent-soft)}
+.seg.now{background:var(--accent);color:var(--accent-fg)}
+.seg.syl{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border:1px solid var(--line);border-radius:6px;font-size:18px}
+@media (max-width:600px){.bar{position:static}}
+.note{font-size:12px;color:var(--muted)}
+.sc{flex:none;font-size:13px;min-height:36px;padding:4px 10px;border-radius:18px;color:var(--accent);border-color:var(--accent);background:var(--surface)}
+#score{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:90px}
+#score[hidden]{display:none}
+.rec{background:#c8402a;color:#fff;border-color:#c8402a;font-weight:700;min-height:48px;padding:10px 18px;border-radius:24px}
+.rec.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.65}}
+@media (prefers-reduced-motion:reduce){.rec.on{animation:none}}
+.lvl{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.lvl i{display:block;height:100%;width:0;background:#c8402a;transition:width .05s}
+.pick.alt{background:var(--bg);color:var(--fg);border:1px solid var(--line);font-weight:500}
+.stgt{font-family:var(--zh);font-size:20px;line-height:1.5}
+.steps{font-size:13px;color:var(--muted);margin:0;padding-left:1.2em}
+.pick{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:var(--accent-fg);border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big b{font-size:44px;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
+.subs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.subs div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.subs span{display:block;font-size:12px;color:var(--muted)}
+.subs strong{font-size:22px;font-variant-numeric:tabular-nums}
+.meter{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+#pc{width:100%;height:150px;display:block;background:var(--bg);border-radius:8px}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+.adv{margin:0;padding-left:1.2em;font-size:14px}
+.err{color:var(--warn);font-size:14px}
+:root{--user:#d0562b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--user:#ff9a6b}}
+:root[data-theme="dark"]{--user:#ff9a6b}
+</style>
+
+</head><body><div id="gate" class="wrap" hidden>
+  <h1>中国語 発音テスト 音声ノート</h1>
+  <form id="gform" class="gate">
+    <label for="gpass">合言葉</label>
+    <input id="gpass" type="password" autocomplete="current-password" inputmode="text" required>
+    <label class="gchk"><input id="gkeep" type="checkbox" checked> この端末で覚えておく</label>
+    <button class="primary" type="submit">開く</button>
+    <p class="err" id="gerr" hidden></p>
+  </form>
+</div>
+<style>[hidden]{display:none!important}#gate{padding-top:20px}.gate{display:flex;flex-direction:column;gap:10px;max-width:360px}.gate input[type=password]{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}.gchk{font-size:14px;display:flex;gap:6px;align-items:center}</style>
+<div class="wrap">
+  <div>
+    <h1>中国語 発音テスト 音声ノート</h1>
+    <p class="sub">後期発音テスト2 範囲内文章。写真と同じ行の並びです。行をタップすると行全体、文をタップするとその文だけ流れます。「採点」から自分の録音を読み込むと、模範音声と比べて点数を出します。</p>
+  </div>
+
+  <div class="bar" role="toolbar" aria-label="再生設定">
+    <div class="grp"><span class="lbl">速度</span>
+      <button id="s1" aria-pressed="true">ふつう</button><button id="s2" aria-pressed="false">ゆっくり</button></div>
+    <div class="grp"><button id="rep" aria-pressed="false">くり返し</button>
+      <button id="pyb" aria-pressed="true">ピンイン</button>
+      <button id="stop">停止</button></div>
+    <div class="grp"><span class="lbl">出題</span>
+      <button id="q1" class="primary">ランダムに1問</button></div>
+  </div>
+
+  <section id="quiz" hidden aria-live="polite">
+    <div class="qhead"><span class="lbl" id="qwhere"></span>
+      <div class="grp"><button id="qplay">もう一度聞く</button><button id="qshow">答えを見る</button><button id="qscore">採点する</button><button id="qnext" class="primary">次の問題</button><button id="qclose">閉じる</button></div></div>
+    <div class="qtext hide" id="qzh"></div>
+    <div class="qpy hide" id="qpy"></div>
+  </section>
+
+  <section id="score" hidden aria-live="polite">
+    <div class="qhead"><span class="lbl" id="swhere"></span>
+      <div class="grp"><button id="splay">お手本を聞く</button><button id="sclose">閉じる</button></div></div>
+    <div class="stgt" id="stgt"></div>
+    <div id="livebox" class="grp"><button id="srec" class="rec">● その場で録音して採点</button><span class="lbl" id="sstat"></span></div>
+    <div class="lvl" id="lvlw" hidden><i id="lvl"></i></div>
+    <p class="steps" id="livehint">ボタンを押してから読み始めてください。読み終えて少し黙ると自動で止まり、すぐ採点します。</p>
+    <p class="steps" id="filehint" hidden>この開き方ではマイクが使えません。ボイスメモなどで録音したファイルを選ぶと採点できます。</p>
+    <div class="grp"><label class="pick alt" for="sfile">録音ファイルを選ぶ<input type="file" id="sfile" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.caf,.webm,.ogg"></label><button id="smine" hidden>自分の録音を聞く</button></div>
+    <p class="err" id="serr" hidden></p>
+    <div id="sres" hidden>
+      <div class="big"><b id="stotal">0</b><span>/ 100 点</span><span class="lbl" id="sgrade"></span></div>
+      <div class="subs">
+        <div><span>声調(音の高さの動き)</span><strong id="s_tone">0</strong><div class="meter"><i id="m_tone"></i></div></div>
+        <div><span>発音(音色)</span><strong id="s_spec">0</strong><div class="meter"><i id="m_spec"></i></div></div>
+        <div><span>速さ・リズム</span><strong id="s_rhy">0</strong><div class="meter"><i id="m_rhy"></i></div></div>
+      </div>
+      <canvas id="pc" aria-label="音の高さの動きの比較グラフ"></canvas>
+      <div class="leg"><span><i style="background:var(--accent)"></i>お手本の高さの動き</span><span><i style="background:var(--user)"></i>あなたの高さの動き</span></div>
+      <ul class="adv" id="sadv"></ul>
+    </div>
+    <p class="note">採点は音の高さ(声調)・音色・長さを模範音声と機械的に比べた目安です。先生の採点とは一致しません。録音はこの端末の中だけで処理し、どこにも送りません。</p>
+  </section>
+
+  <div id="lists"></div>
+  <p class="note">「生成音声あり」の行は、教材サイトに該当の音声がなかった文だけ合成音声で作っています(我做不完…/说得也很好…/大兔比小兔…)。ほかは教材サイト(第10〜12課)の模範音声です。</p>
+</div>
+
+<script>
+let DATA=null;
+const SEC=[["発音クリニック","発音クリニック","10点・音節をタップ"],["課文","課文","80文字"],["練習","練習","80文字"],["早口言葉","早口言葉","26文字"]];
+let rate=1,loop=false,cur=null,seq=[],pos=0,audio=new Audio(),quizLine=null,all=[],single=false;
+const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function build(){
+  const L=$("lists");
+  SEC.forEach(([k,name,cnt])=>{
+    const s=el("section"),h=el("h2",null,name);h.appendChild(el("small",null,cnt));s.appendChild(h);
+    const l=el("div","list");
+    DATA[k].forEach((clips,i)=>{
+      const line={sec:name,n:i+1,clips};all.push(line);
+      const r=el("div","row");r.tabIndex=0;r.setAttribute("role","button");
+      r.setAttribute("aria-label",name+" "+(i+1)+"行目を再生");
+      r.appendChild(el("span","n",i+1));
+      r.appendChild(el("span","pl","▶"));
+      const t=el("div","txt");
+      const zh=el("div","zh"),py=el("div","py");
+      clips.forEach((c,j)=>{
+        const a=el("span","seg",c.zh);a.dataset.j=j;zh.appendChild(a);
+        const b=el("span","seg",c.py+" ");b.dataset.j=j;if(c.py)py.appendChild(b);
+        if(!c.py){a.textContent=c.zh;a.classList.add("syl")}
+        c.segs=[a,b];
+        [a,b].forEach(x=>x.onclick=ev=>{ev.stopPropagation();playLine(line,j,true)});
+      });
+      t.appendChild(zh);t.appendChild(py);r.appendChild(t);
+      if(clips.some(c=>c.gen))r.appendChild(el("span","tag","生成音声あり"));
+      const sb=el("button","sc","採点");sb.setAttribute("aria-label",name+" "+(i+1)+"行目を採点");
+      sb.onclick=ev=>{ev.stopPropagation();openScore(line)};sb.onkeydown=ev=>ev.stopPropagation();r.appendChild(sb);
+      r.onclick=()=>playLine(line,0,false);
+      r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();playLine(line,0,false)}};
+      line.row=r;l.appendChild(r);
+    });
+    s.appendChild(l);L.appendChild(s);L.appendChild(el("div")).style.height="14px";
+  });
+}
+function mark(){
+  const playing=!audio.paused;
+  all.forEach(l=>{const on=l===cur;l.row.classList.toggle("on",on);
+    l.row.querySelector(".pl").textContent=(on&&playing)?"■":"▶";
+    l.clips.forEach((c,j)=>c.segs.forEach(s=>s.classList.toggle("now",on&&playing&&j===pos)))});
+}
+function load(){const c=cur.clips[seq[pos]];audio.src=c.a;audio.playbackRate=rate;audio.play().catch(()=>{})}
+function playLine(line,j,one){
+  if(cur===line&&!audio.paused&&(!one||seq.length===1&&seq[0]===j)){audio.pause();mark();return}
+  cur=line;single=one;
+  seq=one?[j]:line.clips.map((_,i)=>i);pos=0;
+  audio.pause();load();mark();
+}
+audio.onended=()=>{
+  if(pos<seq.length-1){pos++;load();mark();return}
+  if(loop){pos=0;load();mark();return}
+  mark();
+};
+audio.onpause=mark;audio.onplay=mark;
+function setRate(r){rate=r;audio.playbackRate=r;$("s1").setAttribute("aria-pressed",r===1);$("s2").setAttribute("aria-pressed",r!==1)}
+$("s1").onclick=()=>setRate(1);$("s2").onclick=()=>setRate(.75);
+$("rep").onclick=e=>{loop=!loop;e.currentTarget.setAttribute("aria-pressed",loop)};
+$("pyb").onclick=e=>{const on=document.body.classList.toggle("nopy");e.currentTarget.setAttribute("aria-pressed",!on)};
+$("stop").onclick=()=>{audio.pause();audio.currentTime=0;pos=0;mark()};
+function ask(){
+  let p;do{p=all[Math.floor(Math.random()*all.length)]}while(all.length>1&&p===quizLine);
+  quizLine=p;$("quiz").hidden=false;
+  $("qwhere").textContent=p.sec+" "+p.n+"行目";
+  $("qzh").textContent=p.clips.map(c=>c.zh).join("");
+  $("qpy").textContent=p.clips.map(c=>c.py).join(" ");
+  if(p.sec==="発音クリニック")$("qzh").textContent=p.clips.map(c=>c.zh).join("  ");
+  $("qzh").classList.add("hide");$("qpy").classList.add("hide");
+  playLine(p,0,false);
+}
+$("q1").onclick=ask;$("qnext").onclick=ask;
+$("qplay").onclick=()=>{if(quizLine)playLine(quizLine,0,false)};
+$("qshow").onclick=()=>{$("qzh").classList.remove("hide");$("qpy").classList.remove("hide")};
+$("qclose").onclick=()=>{$("quiz").hidden=true;audio.pause()};
+$("qscore").onclick=()=>{if(quizLine)openScore(quizLine)};
+
+/* ---------- 採点 ---------- */
+const SR=16000,WIN=400,HOP=160,NFFT=512;
+let scLine=null,myURL=null;
+function lineText(l){return l.sec==="発音クリニック"?l.clips.map(c=>c.zh).join(" "):l.clips.map(c=>c.zh).join("")}
+function openScore(l){
+  scLine=l;$("score").hidden=false;$("swhere").textContent=l.sec+" "+l.n+"行目を採点";
+  if(rec)stopRec();$("stgt").textContent=lineText(l);$("sstat").textContent="";$("sres").hidden=true;$("serr").hidden=true;$("smine").hidden=true;$("sfile").value="";
+  $("score").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("sclose").onclick=()=>{if(rec)stopRec();$("score").hidden=true};
+$("splay").onclick=()=>{if(scLine)playLine(scLine,0,false)};
+$("smine").onclick=()=>{if(!myURL)return;cur=null;audio.pause();audio.src=myURL;audio.playbackRate=1;audio.play().catch(()=>{});mark()};
+let AC=null;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C()}return AC}
+function b64buf(u){const s=atob(u.slice(u.indexOf(",")+1));const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer}
+function decodeAB(buf){return new Promise((ok,ng)=>{const p=ac().decodeAudioData(buf,ok,ng);if(p&&p.then)p.then(ok,ng)})}
+async function toMono16k(buf){
+  const ab=await decodeAB(buf);
+  const len=Math.max(1,Math.ceil(ab.duration*SR));
+  const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const off=new O(1,len,SR);const s=off.createBufferSource();s.buffer=ab;s.connect(off.destination);s.start(0);
+  const r=await off.startRendering();return r.getChannelData(0).slice();
+}
+const modelCache=new Map();
+async function modelPCM(l){
+  if(modelCache.has(l))return modelCache.get(l);
+  const parts=[];for(const c of l.clips)parts.push(trim(await toMono16k(b64buf(c.a))));
+  const gap=new Float32Array(Math.round(SR*.25));let n=0;parts.forEach((p,i)=>n+=p.length+(i?gap.length:0));
+  const out=new Float32Array(n);let o=0;parts.forEach((p,i)=>{if(i){o+=gap.length}out.set(p,o);o+=p.length});
+  modelCache.set(l,out);return out;
+}
+function rmsFrames(x){const n=Math.max(0,Math.floor((x.length-WIN)/HOP)+1),r=new Float32Array(n);for(let f=0;f<n;f++){let s=0;for(let i=0;i<WIN;i++){const v=x[f*HOP+i];s+=v*v}r[f]=Math.sqrt(s/WIN)}return r}
+function trim(x){
+  const r=rmsFrames(x);if(!r.length)return x;let mx=0;for(const v of r)mx=Math.max(mx,v);const th=Math.max(mx*.06,1e-4);
+  let a=0,b=r.length-1;while(a<b&&r[a]<th)a++;while(b>a&&r[b]<th)b--;
+  return x.slice(Math.max(0,a*HOP-HOP*3),Math.min(x.length,b*HOP+WIN+HOP*3));
+}
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const ur=re[i+k],ui=im[i+k],vr=re[i+k+len/2]*cr-im[i+k+len/2]*ci,vi=re[i+k+len/2]*ci+im[i+k+len/2]*cr;re[i+k]=ur+vr;im[i+k]=ui+vi;re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+let MEL=null;
+function melBank(){if(MEL)return MEL;const nb=26,lo=80,hi=7600,m=f=>2595*Math.log10(1+f/700),im=v=>700*(10**(v/2595)-1);
+  const pts=[];for(let i=0;i<nb+2;i++)pts.push(Math.floor((NFFT+1)*im(m(lo)+(m(hi)-m(lo))*i/(nb+1))/SR));
+  MEL=[];for(let b=1;b<=nb;b++){const w=new Float32Array(NFFT/2+1);for(let k=pts[b-1];k<pts[b];k++)w[k]=(k-pts[b-1])/Math.max(1,pts[b]-pts[b-1]);for(let k=pts[b];k<pts[b+1];k++)w[k]=(pts[b+1]-k)/Math.max(1,pts[b+1]-pts[b]);MEL.push(w)}return MEL}
+function features(x){
+  const nF=Math.max(0,Math.floor((x.length-WIN)/HOP)+1),mel=melBank(),win=new Float32Array(WIN);for(let i=0;i<WIN;i++)win[i]=.54-.46*Math.cos(2*Math.PI*i/(WIN-1));
+  const mf=[],rms=new Float32Array(nF);
+  for(let f=0;f<nF;f++){const re=new Float32Array(NFFT),im=new Float32Array(NFFT);let s=0;
+    for(let i=0;i<WIN;i++){const v=x[f*HOP+i];s+=v*v;re[i]=(v-(i?.97*x[f*HOP+i-1]:0))*win[i]}rms[f]=Math.sqrt(s/WIN);fft(re,im);
+    const p=new Float32Array(NFFT/2+1);for(let k=0;k<=NFFT/2;k++)p[k]=re[k]*re[k]+im[k]*im[k];
+    const le=mel.map(w=>{let e=0;for(let k=0;k<w.length;k++)e+=w[k]*p[k];return Math.log(e+1e-9)});
+    const c=[];for(let q=1;q<=12;q++){let v=0;for(let b=0;b<le.length;b++)v+=le[b]*Math.cos(Math.PI*q*(b+.5)/le.length);c.push(v)}mf.push(c)}
+  const mean=new Array(12).fill(0);mf.forEach(c=>c.forEach((v,i)=>mean[i]+=v/mf.length));
+  const sd=new Array(12).fill(0);mf.forEach(c=>c.forEach((v,i)=>sd[i]+=(v-mean[i])**2/mf.length));
+  mf.forEach(c=>c.forEach((v,i)=>c[i]=(v-mean[i])/Math.sqrt(sd[i]+1e-6)));
+  return {mf,rms,f0:pitch(x,nF,rms)};
+}
+function pitch(x,nF,rms){
+  const W=640,minL=Math.floor(SR/450),maxL=Math.ceil(SR/70);let mx=0;for(const v of rms)mx=Math.max(mx,v);
+  const out=new Float32Array(nF);
+  for(let f=0;f<nF;f++){const st=f*HOP-(W-WIN)/2|0;if(rms[f]<mx*.08||st<0||st+W+maxL>x.length)continue;
+    let e0=0;for(let i=0;i<W;i++)e0+=x[st+i]**2;let best=0,bl=0;
+    for(let L=minL;L<=maxL;L++){let c=0,e1=0;for(let i=0;i<W;i++){c+=x[st+i]*x[st+i+L];e1+=x[st+i+L]**2}const r=c/Math.sqrt(e0*e1+1e-12);if(r>best){best=r;bl=L}}
+    if(best>.55)out[f]=SR/bl}
+  // 5点メディアン・オクターブ誤り除去
+  const v=[...out].filter(a=>a>0).sort((a,b)=>a-b),med=v.length?v[v.length>>1]:0,sm=new Float32Array(nF);
+  for(let f=0;f<nF;f++){let a=out[f];if(!a)continue;while(med&&a>med*1.8)a/=2;while(med&&a<med/1.8)a*=2;out[f]=a}
+  for(let f=0;f<nF;f++){if(!out[f])continue;const w=[];for(let k=-2;k<=2;k++){const a=out[f+k];if(a)w.push(a)}w.sort((a,b)=>a-b);sm[f]=w[w.length>>1]}
+  return sm;
+}
+const avg=a=>a.reduce((p,q)=>p+q,0)/(a.length||1);
+function zs(a){const v=a.filter(x=>x!=null);if(!v.length)return a;const m=avg(v),sd=Math.sqrt(avg(v.map(x=>(x-m)**2)))||1;return a.map(x=>x==null?null:(x-m)/sd)}
+function semis(f0){const v=[...f0].filter(a=>a>0).sort((a,b)=>a-b);const med=v.length?v[v.length>>1]:1;return Array.from(f0,a=>a>0?12*Math.log2(a/med):null)}
+function dtw(A,B){
+  const n=A.length,m=B.length,INF=1e18,D=new Float64Array((n+1)*(m+1)).fill(INF),I=(i,j)=>i*(m+1)+j;D[0]=0;
+  const d=(a,b)=>{let s=0;for(let k=0;k<a.length;k++)s+=(a[k]-b[k])**2;return Math.sqrt(s)};
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){D[I(i,j)]=d(A[i-1],B[j-1])+Math.min(D[I(i-1,j)],D[I(i,j-1)],D[I(i-1,j-1)])}
+  const path=[];let i=n,j=m;while(i>0&&j>0){path.push([i-1,j-1]);const a=D[I(i-1,j-1)],b=D[I(i-1,j)],c=D[I(i,j-1)];if(a<=b&&a<=c){i--;j--}else if(b<c)i--;else j--}
+  path.reverse();return {cost:D[I(n,m)]/path.length,path};
+}
+const clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+async function scoreBuffers(l,userBuf){return scorePCM(l,await toMono16k(userBuf))}
+async function scorePCM(l,raw){
+  const M=await modelPCM(l);let U=trim(raw);
+  if(U.length<SR*.25)throw new Error("short");
+  const fm=features(M),fu=features(U);
+  const {cost,path}=dtw(fm.mf,fu.mf);
+  const sm=zs(semis(fm.f0)),su=zs(semis(fu.f0));
+  const mapU=new Array(sm.length).fill(null),xs=[],ys=[];let mVo=0;
+  for(const [i,j] of path){if(sm[i]!=null){mVo++;if(su[j]!=null){xs.push(sm[i]);ys.push(su[j]);mapU[i]=su[j]}}}
+  let corr=0;if(xs.length>5){const mx=avg(xs),my=avg(ys);let c=0,a=0,b=0;for(let k=0;k<xs.length;k++){c+=(xs[k]-mx)*(ys[k]-my);a+=(xs[k]-mx)**2;b+=(ys[k]-my)**2}corr=c/Math.sqrt(a*b+1e-9)}
+  const cover=mVo?xs.length/mVo:0;
+  const tone=clamp((45+80*corr)*(.7+.3*cover));
+  const spec=clamp(100-33*(cost-2.85)-60*Math.max(0,cost-3.45));
+  const ratio=U.length/M.length;
+  const rhy=clamp(ratio<.6?100-(.6-ratio)*150:ratio>1.5?100-(ratio-1.5)*100:100);
+  let total=.55*spec+.3*tone+.15*rhy;if(spec<60)total=Math.min(total,spec+10);total=clamp(total);
+  return {total,tone,spec,rhy,ratio,mae:corr,cost,sm,mapU,U};
+}
+function drawPC(sm,mapU){
+  const cv=$("pc"),W=cv.clientWidth||600,H=150,dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+  const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue("--accent").trim(),usr=cs.getPropertyValue("--user").trim(),ln=cs.getPropertyValue("--line").trim();
+  const R=3,y=v=>H/2-v/R*(H/2-10);g.strokeStyle=ln;g.lineWidth=1;g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+  const n=sm.length,x=i=>i/(n-1||1)*W;
+  [[sm,acc,3],[mapU,usr,2]].forEach(([arr,col,lw])=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let on=false;
+    arr.forEach((v,i)=>{if(v==null){on=false;return}const yy=y(Math.max(-R,Math.min(R,v)));if(on)g.lineTo(x(i),yy);else{g.moveTo(x(i),yy);on=true}});g.stroke()});
+}
+function advice(r){
+  const a=[];
+  if(r.tone<65)a.push("声調の上がり下がりがお手本とずれています。グラフで、オレンジの線が緑の線から離れている部分を聞き直してみましょう。");
+  else if(r.tone<80)a.push("声調はおおむね合っています。グラフで離れている部分だけ、高さの動きを大きめに意識すると良くなります。");
+  else a.push("声調の動きはお手本とよく合っています。");
+  if(r.spec<60)a.push("お手本と違う文を読んでいるか、音色(母音・子音)の差がかなり大きいです。読む行が合っているか確認してください。");
+  else if(r.spec<75)a.push("音色(母音・子音)の差が大きめです。お手本をゆっくり再生して、口の形をまねてみましょう。");
+  if(r.ratio<.5)a.push("お手本よりかなり速いです。一音ずつ丁寧に。");
+  else if(r.ratio>1.5)a.push("お手本よりかなりゆっくりです。録音の前後の無音が長い場合も遅く判定されます。");
+  return a;
+}
+function showResult(r){
+    $("stotal").textContent=r.total;
+    $("sgrade").textContent=r.total>=85?"とても良い":r.total>=70?"良い":r.total>=55?"もう少し":"要練習";
+    [["tone",r.tone],["spec",r.spec],["rhy",r.rhy]].forEach(([k,v])=>{$("s_"+k).textContent=v;$("m_"+k).style.width=v+"%"});
+    const ul=$("sadv");ul.textContent="";advice(r).forEach(t=>ul.appendChild(el("li",null,t)));
+    $("sres").hidden=false;drawPC(r.sm,r.mapU);
+}
+function showErr(m){$("serr").textContent=m;$("serr").hidden=false}
+/* その場で録音 */
+let rec=null,micOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.isSecureContext!==false;
+function setMode(ok){micOK=ok;$("livebox").hidden=!ok;$("livehint").hidden=!ok;$("filehint").hidden=ok}
+setMode(micOK);
+function wavBlob(x){const n=x.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([b],{type:"audio/wav"})}
+async function resampleTo16k(x,rate){if(rate===SR)return x;const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const len=Math.max(1,Math.ceil(x.length*SR/rate)),off=new O(1,len,SR),b=off.createBuffer(1,x.length,rate);b.getChannelData(0).set(x);
+  const s=off.createBufferSource();s.buffer=b;s.connect(off.destination);s.start(0);return (await off.startRendering()).getChannelData(0).slice()}
+async function startRec(){
+  if(rec){stopRec();return}
+  if(!scLine)return;
+  $("serr").hidden=true;
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
+  catch(e){setMode(false);showErr("マイクを使えませんでした。ブラウザのマイク許可を確認するか、録音ファイルを選んで採点してください。");return}
+  const a=ac();if(a.state==="suspended")await a.resume();
+  const src=a.createMediaStreamSource(stream),proc=a.createScriptProcessor(4096,1,1),mute=a.createGain();mute.gain.value=0;
+  const chunks=[];let spoke=false,quiet=0,t0=performance.now(),peak=0;
+  rec={stream,src,proc,mute,chunks,rate:a.sampleRate,done:false};
+  proc.onaudioprocess=e=>{if(!rec||rec.done)return;const d=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(d));
+    let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const r=Math.sqrt(s/d.length);peak=Math.max(peak*.995,r);
+    $("lvl").style.width=Math.min(100,r*600)+"%";
+    const blk=d.length/rec.rate,th=Math.max(.012,peak*.12);
+    if(r>th){spoke=true;quiet=0}else if(spoke){quiet+=blk}
+    const el_=(performance.now()-t0)/1000;$("sstat").textContent=spoke?"録音中… "+el_.toFixed(1)+"秒":"どうぞ、読んでください";
+    if((spoke&&quiet>1.3)||el_>25)stopRec()};
+  src.connect(proc);proc.connect(mute);mute.connect(a.destination);
+  $("srec").textContent="■ 止めて採点";$("srec").classList.add("on");$("lvlw").hidden=false;$("sres").hidden=true;
+  audio.pause();
+}
+async function stopRec(){
+  if(!rec||rec.done)return;const R=rec;R.done=true;
+  try{R.proc.disconnect();R.src.disconnect();R.mute.disconnect()}catch(e){}
+  R.stream.getTracks().forEach(t=>t.stop());rec=null;
+  $("srec").textContent="● その場で録音して採点";$("srec").classList.remove("on");$("lvlw").hidden=true;$("sstat").textContent="採点中…";
+  try{
+    const n=R.chunks.reduce((s,c)=>s+c.length,0),x=new Float32Array(n);let o=0;R.chunks.forEach(c=>{x.set(c,o);o+=c.length});
+    const y=await resampleTo16k(x,R.rate);
+    if(myURL)URL.revokeObjectURL(myURL);myURL=URL.createObjectURL(wavBlob(y));$("smine").hidden=false;
+    const r=await scorePCM(scLine,y);showResult(r);$("sstat").textContent="";
+  }catch(err){$("sstat").textContent="";showErr(err&&err.message==="short"?"声が拾えませんでした。マイクに近づいて、もう一度録音してください。":"採点できませんでした。もう一度試してください。")}
+}
+$("srec").onclick=startRec;
+$("sfile").onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f||!scLine)return;
+  $("serr").hidden=true;$("sres").hidden=true;$("stotal").textContent="…";
+  try{
+    if(myURL)URL.revokeObjectURL(myURL);myURL=URL.createObjectURL(f);$("smine").hidden=false;
+    const r=await scoreBuffers(scLine,await f.arrayBuffer());
+    $("stotal").textContent=r.total;
+    $("sgrade").textContent=r.total>=85?"とても良い":r.total>=70?"良い":r.total>=55?"もう少し":"要練習";
+    [["tone",r.tone],["spec",r.spec],["rhy",r.rhy]].forEach(([k,v])=>{$("s_"+k).textContent=v;$("m_"+k).style.width=v+"%"});
+    const ul=$("sadv");ul.textContent="";advice(r).forEach(t=>ul.appendChild(el("li",null,t)));
+    $("sres").hidden=false;drawPC(r.sm,r.mapU);
+  }catch(err){
+    $("serr").textContent=err&&err.message==="short"?"録音が短すぎるか、音が小さすぎます。もう一度録音してください。":"このファイルを読み込めませんでした。m4a・mp3・wav の録音ファイルを選んでください。";
+    $("serr").hidden=false;
+  }
+};
+window.__score=async(sec,n,buf)=>{const l=all.find(x=>x.sec===sec&&x.n===n);const r=await scoreBuffers(l,buf);return {total:r.total,tone:r.tone,spec:r.spec,rhy:r.rhy,mae:+r.mae.toFixed(2),cost:+r.cost.toFixed(3),ratio:+r.ratio.toFixed(2)}};
+async function unlock(pass){
+  const buf=new Uint8Array(await (await fetch("d.bin",{cache:"no-cache"})).arrayBuffer());
+  const salt=buf.slice(0,16),iv=buf.slice(16,28),ct=buf.slice(28);
+  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function boot(){
+  const main=document.querySelector(".wrap:not(#gate)");main.hidden=true;
+  const go=async(p,keep)=>{DATA=await unlock(p);try{if(keep)localStorage.setItem("hk",p);else localStorage.removeItem("hk")}catch(e){}
+    $("gate").hidden=true;main.hidden=false;build()};
+  let saved=null;try{saved=localStorage.getItem("hk")}catch(e){}
+  if(saved){try{await go(saved,true);return}catch(e){}}
+  $("gate").hidden=false;
+  $("gform").onsubmit=async e=>{e.preventDefault();$("gerr").hidden=true;const b=e.submitter||$("gform").querySelector("button");b.disabled=true;b.textContent="読み込み中…";
+    try{await go($("gpass").value.trim(),$("gkeep").checked)}catch(err){$("gerr").textContent="合言葉が違うか、読み込みに失敗しました。";$("gerr").hidden=false}
+    b.disabled=false;b.textContent="開く"};
+}
+
+boot();
+</script>
+</body></html>
